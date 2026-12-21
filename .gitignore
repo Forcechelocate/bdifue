@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+._*
+
+# 依赖与构建
+node_modules/
+dist/
+coverage/
+.venv/
+__pycache__/
+*.pyc
+
+# 本地配置与日志
+.env
+.env.*
+*.log
+*.tmp
+
+# 运行时数据（插件默认写在 ~/.dsh/hajijin，若改到仓库里则忽略）
+data/
+*.local.json

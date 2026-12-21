@@ -1,0 +1,75 @@
+{
+  "name": "dsh-hajijin",
+  "version": "0.2.2",
+  "private": true,
+  "description": "哈基金 —— DSH 的散户场外基金助手插件：基金池、指标评分、偏好推荐与模拟盘复盘（只给建议和操作步骤，不接触账户、不下单）。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "fund",
+    "investment",
+    "paper-trading",
+    "hajijin"
+  ],
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "main": "index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "lib",
+    "LICENSE",
+    "README.md",
+    "docs/contracts.md",
+    "docs/data-sources.md",
+    "docs/framework-v0.1.md",
+    "docs/usage.md",
+    "tools",
+    "webui",
+    "docs/webui.md"
+  ],
+  "engines": {
+    "dsh": ">=0.2.0-rc.1",
+    "node": ">=18"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "*",
+    "@deepseek-ai/schemastery": "*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  },
+  "scripts": {
+    "webui": "node tools/serve-webui.mjs --open"
+  }
+}

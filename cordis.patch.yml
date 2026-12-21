@@ -1,0 +1,20 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+# dsh-hajijin —— bundle patch（插件自带的挂载声明）
+#
+# 装进 profile 只需要两件事：
+#   1. ~/.dsh/profiles/<profile>/package.json 的 dependencies 里有 dsh-hajijin
+#   2. dsh.profile.bundles 里列出 dsh-hajijin（plugin_manager install_bundle 会做）
+#
+# 注意必须用 `- insert:` 包一层：直接写 `- id:` 会被当成「覆盖已有条目」，
+# 启动时可能报 entry "hajijin" not found，插件静默不加载。
+#
+# config 是插件的启动选项（v0.1 骨架默认值）；用户长期偏好最终存
+# $DSH_HOME/hajijin/config.json，由 lib/config.mjs 管理，两者不混用。
+- insert:
+    - id: hajijin
+      name: dsh-hajijin
+      config:
+        riskTier: "mid"        # veryLow / low / mid / midHigh / high（5% / 10% / 15% / 25% / 35% 最大回撤）
+        recommendCount: 10     # 今日推荐榜默认条数（3~30）
+        scheduleOn: true       # 预留：插件内置调度器开关（v0.1 不调度）
+        dataDir: ""            # 空 = $DSH_HOME/hajijin（可用 HAJIJIN_DATA_DIR 覆盖）

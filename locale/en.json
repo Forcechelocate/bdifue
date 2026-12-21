@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "title": "Hajijin",
+    "description": "Retail off-exchange fund assistant for DSH: fund pool, indicator scoring, preference-weighted picks and paper-trading review. Advice and steps only — no account access, no orders."
+  },
+  "text": {
+    "title": "Hajijin",
+    "tabs": ["Today", "Fund pool", "Paper", "Review"],
+    "settings": ["Preferences", "Schedules", "Data sources", "Risk notice"],
+    "refresh": "Refresh",
+    "risk": "This plugin is not investment advice and is for entertainment only. Investing carries risk; losses are your own. Commercial use prohibited."
+  }
+}

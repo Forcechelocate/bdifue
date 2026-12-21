@@ -1,0 +1,26 @@
+{
+  "version": "bc0e40cb7066a603af1492180bffdff2",
+  "result": {
+    "pages": 83,
+    "data": [
+      {
+        "REPORT_DATE": "2026-09-01 00:00:00",
+        "TIME": "2026年09月份",
+        "BASE": 105,
+        "BASE_SAME": 5,
+        "BASE_ACCUMULATE": 102.3
+      },
+      {
+        "REPORT_DATE": "2026-08-01 00:00:00",
+        "TIME": "2026年08月份",
+        "BASE": 103.8,
+        "BASE_SAME": 3.8,
+        "BASE_ACCUMULATE": 102
+      }
+    ],
+    "count": 249
+  },
+  "success": true,
+  "message": "ok",
+  "code": 0
+}

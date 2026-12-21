@@ -1,0 +1,18 @@
+{
+ "asOf": "2026-10-30",
+ "indicators": {
+  "cpi": 0.002,
+  "ppi": -0.012,
+  "pmi": 50.2,
+  "gdp": 0.048,
+  "m2": 0.072,
+  "socialFinancing": 0.09,
+  "bond10y": 0.018
+ },
+ "state": "easing",
+ "signals": [
+  "CPI 温和",
+  "PMI 回到荣枯线上",
+  "10Y 国债利率低位"
+ ]
+}

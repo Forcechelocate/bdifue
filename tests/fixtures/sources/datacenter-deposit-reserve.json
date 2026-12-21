@@ -1,0 +1,44 @@
+{
+  "version": "bcd75bf0bf2b76e31dd60120523355df",
+  "result": {
+    "pages": 20,
+    "data": [
+      {
+        "REPORT_DATE": "2025-05-07 00:00:00",
+        "PUBLISH_DATE": "2025年05月07日",
+        "TRADE_DATE": "2025年05月15日",
+        "INTEREST_RATE_BB": 9.5,
+        "INTEREST_RATE_BA": 9,
+        "CHANGE_RATE_B": -0.5,
+        "INTEREST_RATE_SB": 6.5,
+        "INTEREST_RATE_SA": 6,
+        "CHANGE_RATE_S": -0.5,
+        "NEXT_SH_RATE": 0.279139540482,
+        "NEXT_SZ_RATE": 0.925667157483,
+        "MONTH_DATE": "2025年05月",
+        "REMARK": "为落实中央经济工作会议精神和《政府工作报告》部署,实施适度宽松的货币政策,提高宏观调控的前瞻性、针对性、有效性,中国人民银行决定,自2025年5月15日起,下调金融机构存款准备金率0.5个百分点(不含已执行5%存款准备金率的金融机构),下调汽车金融公司和金融租赁公司存款准备金率5个百分点。",
+        "TRADE_DATE_NEW": "2025-05-15 00:00:00"
+      },
+      {
+        "REPORT_DATE": "2024-09-27 00:00:00",
+        "PUBLISH_DATE": "2024年09月27日",
+        "TRADE_DATE": "2024年09月27日",
+        "INTEREST_RATE_BB": 10,
+        "INTEREST_RATE_BA": 9.5,
+        "CHANGE_RATE_B": -0.5,
+        "INTEREST_RATE_SB": 7,
+        "INTEREST_RATE_SA": 6.5,
+        "CHANGE_RATE_S": -0.5,
+        "NEXT_SH_RATE": 8.063692106366,
+        "NEXT_SZ_RATE": 10.666384988112,
+        "MONTH_DATE": "2024年09月",
+        "REMARK": "中国人民银行坚持支持性的货币政策立场,加大货币政策调控强度,提高货币政策调控精准性,为中国经济稳定增长和高质量发展创造良好的货币金融环境。中国人民银行决定:自2024年9月27日起,下调金融机构存款准备金率0.5个百分点(不含已执行5%存款准备金率的金融机构)。本次下调后,金融机构加权平均存款准备金率约为6.6%。",
+        "TRADE_DATE_NEW": "2024-09-27 00:00:00"
+      }
+    ],
+    "count": 58
+  },
+  "success": true,
+  "message": "ok",
+  "code": 0
+}

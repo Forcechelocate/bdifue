@@ -1,0 +1,18 @@
+{
+  "account": { "name": "夹具回放账户", "kind": "virtual", "initialCash": 20000 },
+  "transactions": [
+    { "type": "cashIn", "amount": 5000, "tradeDate": "2026-10-05" },
+    { "type": "buy", "code": "161005", "name": "富国天惠", "amount": 10000, "nav": 2.0, "sourceRate": 0.015, "confidence": 4, "tradeDate": "2026-10-05", "note": "首笔建仓" },
+    { "type": "buy", "code": "000001", "name": "华夏成长", "amount": 5000, "nav": 1.25, "sourceRate": 0.015, "confidence": 3, "tradeDate": "2026-10-06" },
+    { "type": "dividend", "code": "161005", "name": "富国天惠", "amount": 100, "nav": 2.0, "tradeDate": "2026-10-06", "note": "红利再投" },
+    { "type": "sell", "code": "000001", "name": "华夏成长", "shares": 1000, "nav": 1.5, "tradeDate": "2026-10-20", "note": "部分止盈" },
+    { "type": "dividend", "code": "161005", "name": "富国天惠", "amount": 50, "reinvest": false, "tradeDate": "2026-10-21", "note": "现金分红" },
+    { "type": "cashOut", "amount": 500, "tradeDate": "2026-10-22", "note": "转出部分资金" },
+    { "type": "sell", "code": "161005", "name": "富国天惠", "shares": 50, "nav": 2.2, "tradeDate": "2026-11-20", "note": "小额赎回" }
+  ],
+  "expected": {
+    "cash": 11129.45,
+    "shares": { "161005": 5000, "000001": 3000 },
+    "reviewDate": "2026-11-30"
+  }
+}

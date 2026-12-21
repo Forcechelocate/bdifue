@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>哈基金 · 今日</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2330;
+    --line: #263041;
+    --text: #e6edf3;
+    --muted: #8b98a9;
+    --green: #3fb950;
+    --amber: #d29922;
+    --red: #f85149;
+    --blue: #58a6ff;
+    --purple: #bc8cff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.6 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 14px 22px;
+    background: rgba(13,17,23,.86);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand h1 { font-size: 18px; margin: 0; letter-spacing: .5px; }
+  .brand span { color: var(--muted); font-size: 12px; }
+  .spacer { flex: 1; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted);
+    white-space: nowrap;
+  }
+  .chip b { color: var(--text); font-weight: 600; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
+  .dot.warn { background: var(--amber); }
+  .dot.bad { background: var(--red); }
+  button {
+    font: inherit; color: var(--text); cursor: pointer;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 12px; transition: .15s;
+  }
+  button:hover { border-color: #3d4b63; background: #212a38; }
+  button.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  button.primary:hover { background: #2b7fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  .mini { padding: 3px 9px; font-size: 12px; border-radius: 6px; }
+  .rec-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .rec-actions input { width: 86px; padding: 3px 7px; font-size: 12px; }
+  .rec-actions .grow { flex: 1; }
+  nav.tabs { display: flex; gap: 4px; padding: 0 22px; border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: 61px; z-index: 19; }
+  nav.tabs button {
+    border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+    background: transparent; padding: 10px 14px; color: var(--muted);
+  }
+  nav.tabs button:hover { background: transparent; color: var(--text); }
+  nav.tabs button.active { color: var(--text); border-bottom-color: var(--blue); }
+  main { padding: 20px 22px 60px; max-width: 1400px; margin: 0 auto; }
+  section { display: none; }
+  section.active { display: block; }
+  .grid { display: grid; gap: 14px; }
+  .cards { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: .3px; }
+  .macro { display: grid; grid-template-columns: 200px 1fr; gap: 18px; }
+  .macro .state { font-size: 26px; font-weight: 700; line-height: 1.2; }
+  .macro ul, .bullets { margin: 6px 0 0; padding-left: 18px; color: #c3ccd8; }
+  .macro li, .bullets li { margin: 3px 0; }
+  .stats { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 14px; }
+  .stat .n { font-size: 20px; font-weight: 700; }
+  .stat .l { font-size: 12px; color: var(--muted); }
+  .advice { display: flex; flex-direction: column; gap: 10px; }
+  .advice-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .rank { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .name { font-size: 15px; font-weight: 650; }
+  .code { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .score {
+    margin-left: auto; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+  }
+  .b-buy { color: #7ee787; background: rgba(63,185,80,.12); border-color: rgba(63,185,80,.35); }
+  .b-hold { color: #79c0ff; background: rgba(88,166,255,.12); border-color: rgba(88,166,255,.35); }
+  .b-neutral { color: #d0d7de; background: rgba(139,152,169,.12); border-color: rgba(139,152,169,.3); }
+  .b-warn { color: #e3b341; background: rgba(210,153,34,.12); border-color: rgba(210,153,34,.35); }
+  .b-danger { color: #ff7b72; background: rgba(248,81,73,.12); border-color: rgba(248,81,73,.35); }
+  .kv { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+  .kv b { color: var(--text); font-variant-numeric: tabular-nums; font-weight: 600; }
+  details { margin-top: 8px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  details summary:hover { color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; white-space: nowrap; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  input[type="search"], input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    font: inherit; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-width: 0;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); }
+  .empty { color: var(--muted); padding: 26px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .kpi .label { color: var(--muted); font-size: 12px; }
+  .kpi .value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .form-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .md { word-break: break-word; font-size: 13px; line-height: 1.75; color: #c9d3df; }
+  .md p { margin: 6px 0; }
+  .md table { margin: 8px 0; }
+  .md th, .md td { padding: 5px 10px; }
+  .md td:first-child, .md th:first-child { white-space: nowrap; }
+  .md h1, .md h2, .md h3 { color: var(--text); font-size: 15px; margin: 18px 0 6px; }
+  #toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 99;
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+  }
+  .toast-item {
+    background: #1f2937; border: 1px solid var(--line); border-left: 3px solid var(--blue);
+    padding: 10px 14px; border-radius: 8px; max-width: 420px; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    font-size: 13px; animation: in .18s ease-out;
+  }
+  .toast-item.err { border-left-color: var(--red); }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .loading { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--blue); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .foot { color: var(--muted); font-size: 12px; margin-top: 26px; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>哈基金</h1>
+    <span>散户场外基金助手 · 只看不动手</span>
+  </div>
+  <span class="chip" id="chip-date">—</span>
+  <span class="chip" id="chip-macro">宏观 —</span>
+  <span class="chip" id="chip-fresh"><i class="dot"></i>数据 —</span>
+  <div class="spacer"></div>
+  <button id="btn-refresh">刷新数据</button>
+  <button id="btn-reload" class="primary">重新载入</button>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="today" class="active">今日</button>
+  <button data-tab="pool">基金池</button>
+  <button data-tab="watch">自选</button>
+  <button data-tab="mirror">实盘镜像</button>
+  <button data-tab="review">复盘</button>
+</nav>
+
+<main>
+  <section id="tab-today" class="active">
+    <div class="grid" style="grid-template-columns: 1fr;">
+      <div class="card">
+        <h3>今日宏观</h3>
+        <div class="macro">
+          <div>
+            <div class="state" id="macro-state">—</div>
+            <div class="kv" id="macro-asof" style="margin-top:6px"></div>
+          </div>
+          <ul id="macro-signals" class="bullets"></ul>
+        </div>
+        <div class="stats" id="today-stats"></div>
+      </div>
+    </div>
+
+    <h3 style="margin:22px 0 10px;font-size:15px;">今日推荐 <span class="code" id="rec-meta"></span></h3>
+    <div class="grid cards" id="rec-list"><div class="empty">加载中…</div></div>
+
+    <h3 style="margin:26px 0 10px;font-size:15px;">定投计划</h3>
+    <div class="card" id="plan-card"><div class="empty">加载中…</div></div>
+  </section>
+
+  <section id="tab-pool">
+    <div class="toolbar">
+      <input type="search" id="pool-q" placeholder="代码 / 名称 / 拼音" style="width:220px" />
+      <select id="pool-cat">
+        <option value="all">全部类别</option>
+        <option value="equity">股票型</option>
+        <option value="index">指数型</option>
+        <option value="bond">债券型</option>
+        <option value="etf">ETF</option>
+      </select>
+      <span class="chip" id="pool-meta">—</span>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table id="pool-table">
+        <thead>
+          <tr>
+            <th>代码</th><th>名称</th><th>类别</th>
+            <th class="num">评分</th><th class="num">60日</th><th class="num">回撤</th>
+            <th class="num">波动</th><th class="num">规模(亿)</th><th>标签</th>
+          </tr>
+        </thead>
+        <tbody><tr><td colspan="9" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card" id="fund-detail" style="margin-top:14px;display:none"></div>
+  </section>
+
+  <section id="tab-watch">
+    <div class="toolbar">
+      <input id="watch-code" placeholder="6 位基金代码" inputmode="numeric" style="width:140px" />
+      <input id="watch-name" placeholder="名称（可留空）" style="width:170px" />
+      <button id="watch-add" class="primary">加入自选</button>
+      <button id="watch-refresh">刷新净值</button>
+      <span class="chip" id="watch-meta">—</span>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table>
+        <thead><tr>
+          <th>代码</th><th>名称</th><th>加入</th>
+          <th class="num">加入净值</th><th class="num">现净值(复权)</th><th class="num">至今</th>
+          <th class="num">20日</th><th class="num">60日</th><th>数据日</th><th></th>
+        </tr></thead>
+        <tbody id="watch-rows"><tr><td colspan="10" class="empty">还没有自选，先在上方输入代码加入。</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card" id="watch-detail" style="margin-top:14px;display:none"></div>
+  </section>
+
+  <section id="tab-mirror">
+    <div class="toolbar">
+      <select id="paper-account"></select>
+      <button id="btn-paper-reload">重新载入</button>
+      <span class="chip" id="paper-meta">—</span>
+    </div>
+    <div class="kpis" id="paper-kpis"></div>
+    <div class="grid" style="grid-template-columns: 1fr;">
+      <div class="card" style="padding:0;overflow:hidden">
+        <table>
+          <thead><tr><th>代码</th><th>名称</th><th class="num">份额</th><th class="num">成本</th><th class="num">市值</th><th class="num">浮动盈亏</th><th>状态</th></tr></thead>
+          <tbody id="paper-positions"><tr><td colspan="7" class="empty">加载中…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <h3 style="margin:22px 0 10px;font-size:15px;">记一笔</h3>
+    <div class="card">
+      <div class="kv" style="margin-bottom:10px;line-height:1.7">实盘镜像用法：<b>入金</b> 记真实转入的现金 → <b>买入/卖出</b> 按真实成交录入（净值可留空，晚上收盘作业自动确认）→ 每日自动估值、算盈亏。</div>
+      <form id="tx-form" class="form-grid">
+        <label>类型
+          <select name="type">
+            <option value="buy">买入</option>
+            <option value="sell">卖出</option>
+            <option value="dividend">分红</option>
+            <option value="cashIn">入金</option>
+            <option value="cashOut">出金</option>
+          </select>
+        </label>
+        <label>基金代码<input name="code" placeholder="6 位数字" inputmode="numeric" /></label>
+        <label>基金名称<input name="name" placeholder="可留空" /></label>
+        <label>金额(元)<input name="amount" type="number" step="0.01" min="0" placeholder="买入/入金填" /></label>
+        <label>份额<input name="shares" type="number" step="0.01" min="0" placeholder="卖出填" /></label>
+        <label>成交净值<input name="nav" type="number" step="0.0001" min="0" placeholder="可留空" /></label>
+        <label>日期<input name="tradeDate" type="date" /></label>
+        <label>备注<input name="note" placeholder="可留空" maxlength="120" /></label>
+        <div style="display:flex;align-items:flex-end;gap:8px">
+          <button class="primary" type="submit">提交</button>
+        </div>
+      </form>
+    </div>
+    <h3 style="margin:22px 0 10px;font-size:15px;">交易流水</h3>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table>
+        <thead><tr><th>日期</th><th>类型</th><th>代码</th><th>名称</th><th class="num">金额</th><th class="num">份额</th><th class="num">净值</th><th>状态</th><th>备注</th><th></th></tr></thead>
+        <tbody id="paper-txs"><tr><td colspan="10" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-review">
+    <div class="toolbar">
+      <select id="report-type">
+        <option value="daily">日报</option>
+        <option value="weekly">周报</option>
+        <option value="monthly">月报</option>
+      </select>
+      <button id="btn-report-reload">重新载入</button>
+      <span class="chip" id="report-meta">—</span>
+    </div>
+    <div class="grid" style="grid-template-columns: 260px 1fr; align-items:start;">
+      <div class="card" style="padding:8px"><div id="report-list"></div></div>
+      <div class="card"><div class="md" id="report-body">选一份报告</div></div>
+    </div>
+  </section>
+
+  <div class="foot">
+    本插件不构成投资建议，仅供娱乐；投资有风险，亏损自负。数据来自第三方公开接口，可能延迟或错误；以基金公司公告为准。
+    <span id="foot-meta"></span>
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const API = '/api/hajijin';
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const ACTION_LABEL = { buy: '分批买入', hold: '继续持有', observe: '观察等待', reduce: '减仓', avoid: '回避' };
+  const ACTION_TONE = { buy: 'b-buy', hold: 'b-hold', observe: 'b-neutral', reduce: 'b-warn', avoid: 'b-danger' };
+  const CAT_LABEL = { equity: '股票型', index: '指数型', bond: '债券型', etf: 'ETF', mixed: '混合型' };
+  const TX_LABEL = { buy: '买入', sell: '卖出', dividend: '分红', cashIn: '入金', cashOut: '出金' };
+  const TX_TONE = { buy: 'b-buy', sell: 'b-warn', dividend: 'b-hold', cashIn: 'b-neutral', cashOut: 'b-neutral' };
+
+  const state = { tab: 'today', status: null, rec: null, plan: null, pool: null, watch: null, watchCodes: new Set(), paper: null, reports: null, accountId: null };
+
+  // ---------- utils ----------
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
+  function pct(v, digits = 1) { const n = num(v); return n == null ? '—' : (n * 100).toFixed(digits) + '%'; }
+  function num2(v, digits = 2) { const n = num(v); return n == null ? '—' : n.toFixed(digits); }
+  function money(v) {
+    const n = num(v);
+    if (n == null) return '—';
+    return '¥' + n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function shortMoney(v) {
+    const n = num(v);
+    if (n == null) return '—';
+    return '¥' + n.toLocaleString('zh-CN', { maximumFractionDigits: 0 });
+  }
+  function timeAgo(iso) {
+    if (!iso) return '—';
+    const t = Date.parse(iso);
+    if (!isFinite(t)) return '—';
+    const mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (mins < 1) return '刚刚';
+    if (mins < 60) return mins + ' 分钟前';
+    const h = Math.round(mins / 60);
+    if (h < 24) return h + ' 小时前';
+    return Math.round(h / 24) + ' 天前';
+  }
+  function toast(msg, isErr) {
+    const el = document.createElement('div');
+    el.className = 'toast-item' + (isErr ? ' err' : '');
+    el.textContent = msg;
+    $('#toast').appendChild(el);
+    setTimeout(() => el.remove(), isErr ? 6000 : 3200);
+  }
+  async function req(path, opts = {}) {
+    const headers = { ...(opts.body ? { 'content-type': 'application/json' } : {}), ...(opts.headers || {}) };
+    const res = await fetch(API + path, { ...opts, headers });
+    let body = null;
+    try { body = await res.json(); } catch { /* ignore */ }
+    if (!body || body.ok !== true) {
+      const msg = (body && body.error && body.error.message) || ('HTTP ' + res.status);
+      throw new Error(msg);
+    }
+    return body.data;
+  }
+
+  // ---------- shell ----------
+  const TABS = ['today', 'pool', 'watch', 'mirror', 'review'];
+  const TAB_TITLE = { today: '今日', pool: '基金池', watch: '自选', mirror: '实盘镜像', review: '复盘' };
+  function hashTab() {
+    const t = (location.hash || '').replace(/^#\/?/, '');
+    return TABS.includes(t) ? t : null;
+  }
+  function setTab(name) {
+    if (!TABS.includes(name)) name = 'today';
+    state.tab = name;
+    if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+    document.title = '哈基金 · ' + (TAB_TITLE[name] || '今日');
+    $$('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+    $$('main > section').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + name));
+    if (name === 'pool' && !state.pool) loadPool();
+    if (name === 'watch' && !state.watch) loadWatch();
+    if (name === 'mirror') loadPaper();
+    if (name === 'review' && !state.reports) loadReports();
+  }
+
+  async function loadStatus() {
+    try {
+      const st = await req('/status');
+      state.status = st;
+      const fresh = st.dataFreshness || {};
+      $('#chip-date').textContent = st.today || '—';
+      const macroChip = $('#chip-macro');
+      const tier = st.configSummary && st.configSummary.riskTier;
+      macroChip.innerHTML = '风险档位 <b>' + esc(tier || '—') + '</b>';
+      const poolFresh = fresh.pool || {};
+      const freshChip = $('#chip-fresh');
+      const stale = poolFresh.builtAt ? (Date.now() - Date.parse(poolFresh.builtAt)) > 18 * 3600 * 1000 : true;
+      freshChip.innerHTML = '<i class="dot' + (stale ? ' warn' : '') + '"></i>基金池 ' + esc(timeAgo(poolFresh.builtAt));
+      if (poolFresh.tradeDate) freshChip.title = '数据日 ' + poolFresh.tradeDate;
+      $('#foot-meta').textContent = ' · 数据目录 ' + (st.dataDir || '—') + ' · v' + (st.version || '—');
+    } catch (err) {
+      toast('状态读取失败：' + err.message, true);
+    }
+  }
+
+  async function loadToday() {
+    const list = $('#rec-list');
+    list.innerHTML = '<div class="empty">加载中…</div>';
+    try {
+      const [rec, plan] = await Promise.all([req('/recommend?count=10'), req('/plan').catch(() => null)]);
+      state.rec = rec; state.plan = plan;
+      renderMacro(rec);
+      renderRec(rec);
+      renderPlan(plan);
+    } catch (err) {
+      list.innerHTML = '<div class="empty">推荐读取失败：' + esc(err.message) + '</div>';
+      toast('今日数据读取失败：' + err.message, true);
+    }
+  }
+
+  function renderMacro(rec) {
+    const macro = rec.macro || {};
+    const label = { risk_on: '偏进攻', neutral: '中性', risk_off: '偏防守' }[macro.state] || macro.state || '—';
+    const color = macro.state === 'risk_on' ? 'var(--green)' : macro.state === 'risk_off' ? 'var(--red)' : 'var(--amber)';
+    $('#macro-state').textContent = label;
+    $('#macro-state').style.color = color;
+    $('#macro-asof').innerHTML = '数据日 <b>' + esc(macro.asOf || rec.tradeDate || '—') + '</b> · 建池 <b>' + esc(rec.builtAt ? rec.builtAt.slice(0, 16).replace('T', ' ') : '—') + '</b>';
+    $('#macro-signals').innerHTML = (macro.signals || []).map((s) => '<li>' + esc(s) + '</li>').join('') || '<li>暂无信号</li>';
+    const stats = rec.stats || {};
+    $('#today-stats').innerHTML = [
+      ['候选池', stats.universe], ['硬过滤后', stats.afterHardFilter], ['长名单', stats.longList], ['短名单', stats.shortList], ['推荐', stats.topList],
+    ].map(([l, v]) => '<div class="stat"><div class="n">' + (v == null ? '—' : v) + '</div><div class="l">' + l + '</div></div>').join('');
+    $('#rec-meta').textContent = rec.rows && rec.rows.length ? '（' + rec.rows.length + ' 只 · ' + (rec.tradeDate || '') + '）' : '';
+  }
+
+  function renderRec(rec) {
+    const rows = (rec && rec.rows) || [];
+    const list = $('#rec-list');
+    if (!rows.length) {
+      list.innerHTML = '<div class="empty">还没有推荐数据。点右上角「刷新数据」跑一遍基金池。</div>';
+      return;
+    }
+    list.innerHTML = rows.map((r, i) => {
+      const action = ACTION_LABEL[r.action] || r.action || '—';
+      const tone = ACTION_TONE[r.action] || 'b-neutral';
+      const plan = r.plan || {};
+      const stop = r.stopLoss || {};
+      return '<div class="card advice">' +
+        '<div class="advice-head">' +
+          '<span class="rank">#' + (i + 1) + '</span>' +
+          '<span class="name">' + esc(r.name) + '</span>' +
+          '<span class="code">' + esc(r.code) + '</span>' +
+          '<span class="badge ' + tone + '">' + esc(action) + '</span>' +
+          '<span class="score">' + num2(r.score, 1) + '</span>' +
+        '</div>' +
+        '<div class="kv">' +
+          '<span>类别 <b>' + esc(CAT_LABEL[r.category] || r.category || '—') + '</b></span>' +
+          '<span>置信 <b>' + (r.confidence == null ? '—' : r.confidence) + '</b></span>' +
+          '<span>参考仓位 <b>' + (plan.positionCapPct == null ? '—' : plan.positionCapPct + '%') + '</b></span>' +
+          '<span>每批 <b>' + (plan.amountPerBatchYuan == null ? '—' : '¥' + plan.amountPerBatchYuan) + '</b></span>' +
+          '<span>批次 <b>' + (plan.batches == null ? '—' : plan.batches) + '</b></span>' +
+        '</div>' +
+        '<ul class="bullets">' + (r.reasons || []).slice(0, 3).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+        (stop.note ? '<div class="kv" style="margin-top:6px"><span>止损 <b>' + esc(stop.note) + '</b></span></div>' : '') +
+        (r.steps && r.steps.length ? '<details><summary>操作步骤（' + r.steps.length + '）</summary><ul class="bullets">' + r.steps.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul></details>' : '') +
+        (r.risks && r.risks.length ? '<details><summary>风险提示</summary><ul class="bullets">' + r.risks.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul></details>' : '') +
+        '<div class="rec-actions">' +
+          '<button class="mini" data-act="watch" data-code="' + esc(r.code) + '" data-name="' + esc(r.name) + '">' +
+            (state.watchCodes.has(r.code) ? '✓ 已自选' : '＋自选') + '</button>' +
+          '<span class="grow"></span>' +
+          '<input type="number" min="0" step="100" value="' + (plan.amountPerBatchYuan || 1000) + '" title="买入金额（元）" />' +
+          '<button class="mini primary" data-act="buy" data-code="' + esc(r.code) + '" data-name="' + esc(r.name) + '">买入模拟盘</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderPlan(plan) {
+    const box = $('#plan-card');
+    if (!plan || !plan.config) { box.innerHTML = '<div class="empty">还没有定投计划</div>'; return; }
+    const cfg = plan.config || {};
+    const detail = plan.plan || {};
+    const freq = { weekly: '每周', biweekly: '每两周', monthly: '每月' }[detail.frequency || cfg.frequency] || '—';
+    const allocs = Array.isArray(detail.allocations) ? detail.allocations : [];
+    const dates = Array.isArray(detail.nextDates) ? detail.nextDates : [];
+    box.innerHTML =
+      '<div class="kv" style="font-size:13px">' +
+        '<span>频率 <b>' + esc(freq) + '</b></span>' +
+        '<span>每期 <b>' + (detail.amountYuan == null ? '—' : '¥' + detail.amountYuan) + '</b></span>' +
+        '<span>持有 <b>' + (allocs.length || cfg.holdCount || '—') + ' 只</b></span>' +
+        '<span>下一期 <b>' + esc(plan.nextDate || detail.nextDate || '—') + '</b></span>' +
+        '<span>启用 <b>' + (cfg.enabled === false ? '否' : '是') + '</b></span>' +
+      '</div>' +
+      (allocs.length
+        ? '<table style="margin-top:10px"><thead><tr><th>代码</th><th>名称</th><th class="num">每期</th><th class="num">权重</th></tr></thead><tbody>' +
+          allocs.map((a) => '<tr><td class="code">' + esc(a.code) + '</td><td>' + esc(a.name) + '</td>' +
+            '<td class="num">' + (a.amountYuan == null ? '—' : '¥' + a.amountYuan) + '</td>' +
+            '<td class="num">' + (a.weightPct == null ? '—' : a.weightPct + '%') + '</td></tr>').join('') +
+          '</tbody></table>'
+        : '') +
+      (dates.length ? '<div class="kv" style="margin-top:10px"><span>后续扣款日 <b>' + dates.slice(0, 4).map(esc).join(' · ') + '</b></span></div>' : '') +
+      (Array.isArray(detail.steps) && detail.steps.length ? '<details><summary>操作步骤（' + detail.steps.length + '）</summary><ul class="bullets">' + detail.steps.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul></details>' : '');
+  }
+
+  // ---------- watchlist ----------
+  function todayIso() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  async function loadWatch(force) {
+    const tbody = $('#watch-rows');
+    if (!state.watch) tbody.innerHTML = '<tr><td colspan="10" class="empty">加载中…</td></tr>';
+    try {
+      const data = await req('/watchlist' + (force ? '?refresh=1' : ''));
+      state.watch = data;
+      state.watchCodes = new Set((data.rows || []).map((r) => r.code));
+      $('#watch-meta').textContent = '共 ' + (data.total || 0) + ' 只';
+      renderWatch(data);
+      if (state.rec) renderRec(state.rec);
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="10" class="empty">读取失败：' + esc(err.message) + '</td></tr>';
+    }
+  }
+
+  function renderWatch(data) {
+    const rows = (data && data.rows) || [];
+    const tbody = $('#watch-rows');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="10" class="empty">还没有自选，先在上方输入代码加入。</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map((r) => {
+      const tone = (v) => (num(v) > 0 ? 'pos' : num(v) < 0 ? 'neg' : '');
+      const added = r.addedAt ? new Date(r.addedAt).toISOString().slice(0, 10) : '—';
+      return '<tr data-code="' + esc(r.code) + '" style="cursor:pointer">' +
+        '<td class="code">' + esc(r.code) + '</td>' +
+        '<td>' + esc(r.name || '') + (state.watchCodes.has(r.code) ? '' : '') + '</td>' +
+        '<td class="code">' + esc(added) + '</td>' +
+        '<td class="num">' + (r.addNav == null ? '—' : num2(r.addNav, 4)) + '</td>' +
+        '<td class="num">' + ((r.navAdj == null ? r.nav : r.navAdj) == null ? '—' : num2(r.navAdj == null ? r.nav : r.navAdj, 4)) + '</td>' +
+        '<td class="num ' + tone(r.sinceAdd) + '"><b>' + (r.sinceAdd == null ? '—' : pct(r.sinceAdd, 2)) + '</b></td>' +
+        '<td class="num ' + tone(r.r20) + '">' + (r.r20 == null ? '—' : pct(r.r20)) + '</td>' +
+        '<td class="num ' + tone(r.r60) + '">' + (r.r60 == null ? '—' : pct(r.r60)) + '</td>' +
+        '<td class="code">' + esc(r.navDate || '—') + (r.error ? ' <span class="badge b-warn" title="' + esc(r.error) + '">取数失败</span>' : '') + '</td>' +
+        '<td><button class="mini" data-del="' + esc(r.code) + '" title="移出自选">×</button></td>' +
+      '</tr>';
+    }).join('');
+    $$('#watch-rows tr[data-code]').forEach((tr) => tr.addEventListener('click', (ev) => {
+      if (ev.target.closest('button[data-del]')) return;
+      showFund(tr.dataset.code, '#watch-detail');
+    }));
+    $$('#watch-rows button[data-del]').forEach((b) => b.addEventListener('click', async (ev) => {
+      ev.stopPropagation();
+      if (!confirm('把 ' + b.dataset.del + ' 移出自选？')) return;
+      try {
+        await req('/watchlist/' + encodeURIComponent(b.dataset.del), { method: 'DELETE' });
+        toast('已移出自选');
+        state.watch = null;
+        await loadWatch();
+      } catch (err) {
+        toast('移除失败：' + err.message, true);
+      }
+    }));
+  }
+
+  async function watchAdd(input) {
+    const code = String(input.code || '').trim();
+    if (!/^\d{6}$/.test(code)) { toast('请输入 6 位基金代码', true); return false; }
+    try {
+      const res = await req('/watchlist', { method: 'POST', body: JSON.stringify({ code, name: input.name || undefined }) });
+      toast(res.added ? '已加入自选：' + code : code + ' 已在自选里');
+      state.watch = null;
+      if (state.tab === 'watch') await loadWatch();
+      else { state.watchCodes.add(code); if (state.rec) renderRec(state.rec); }
+      return true;
+    } catch (err) {
+      toast('加入自选失败：' + err.message, true);
+      return false;
+    }
+  }
+
+  async function virtualAccount() {
+    if (state.virtualAccount) return state.virtualAccount;
+    try {
+      const acc = await req('/paper/accounts');
+      const list = acc.accounts || [];
+      const v = list.find((a) => a.kind === 'virtual') || list.find((a) => a.id === 'virtual') || list[0];
+      if (v) state.virtualAccount = v;
+    } catch {
+      /* 用默认 id */
+    }
+    return state.virtualAccount || { id: 'virtual', name: '策略模拟' };
+  }
+
+  async function paperBuy(code, name, amount) {
+    const amt = Number(amount);
+    if (!(amt > 0)) { toast('买入金额要大于 0', true); return; }
+    const account = await virtualAccount();
+    try {
+      await req('/paper/transactions', {
+        method: 'POST',
+        body: JSON.stringify({ accountId: account.id, type: 'buy', code, name, amount: amt, tradeDate: todayIso() }),
+      });
+      toast('已加入模拟盘「' + (account.name || account.id) + '」：' + code + ' ¥' + amt + '（等当晚净值确认份额）');
+      if (state.tab === 'mirror') loadPaper();
+    } catch (err) {
+      toast('买入失败：' + err.message, true);
+    }
+  }
+
+  // ---------- pool ----------
+  async function loadPool() {
+    const q = $('#pool-q').value.trim();
+    const cat = $('#pool-cat').value;
+    const tbody = $('#pool-table tbody');
+    tbody.innerHTML = '<tr><td colspan="9" class="empty">加载中…</td></tr>';
+    try {
+      const data = await req('/pool?pageSize=200&sort=score&order=desc' + (q ? '&q=' + encodeURIComponent(q) : '') + (cat && cat !== 'all' ? '&category=' + cat : ''));
+      state.pool = data;
+      $('#pool-meta').textContent = '共 ' + (data.total || 0) + ' 只 · 建池 ' + timeAgo(data.builtAt);
+      const rows = data.rows || [];
+      if (!rows.length) { tbody.innerHTML = '<tr><td colspan="9" class="empty">没有匹配的基金</td></tr>'; return; }
+      tbody.innerHTML = rows.map((r) => {
+        const ind = r.indicators || {};
+        const ret = ind.returns || {};
+        const dd = ind.drawdown || {};
+        const risk = ind.risk || {};
+        return '<tr data-code="' + esc(r.code) + '" style="cursor:pointer">' +
+          '<td class="code">' + esc(r.code) + '</td>' +
+          '<td>' + esc(r.name) + '</td>' +
+          '<td>' + esc(CAT_LABEL[r.category] || r.category || '—') + '</td>' +
+          '<td class="num"><b>' + num2(r.score && r.score.total, 1) + '</b></td>' +
+          '<td class="num ' + (num(ret.r60) > 0 ? 'pos' : num(ret.r60) < 0 ? 'neg' : '') + '">' + pct(ret.r60) + '</td>' +
+          '<td class="num">' + pct(dd.max60) + '</td>' +
+          '<td class="num">' + pct(risk.vol) + '</td>' +
+          '<td class="num">' + num2(r.scaleYi, 1) + '</td>' +
+          '<td>' + (r.tags || []).slice(0, 3).map((t) => '<span class="badge b-neutral">' + esc(t) + '</span>').join(' ') + '</td>' +
+        '</tr>';
+      }).join('');
+      $$('#pool-table tbody tr[data-code]').forEach((tr) => tr.addEventListener('click', () => showFund(tr.dataset.code)));
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="9" class="empty">读取失败：' + esc(err.message) + '</td></tr>';
+    }
+  }
+
+  async function showFund(code, target) {
+    const box = $(target || '#fund-detail');
+    box.style.display = 'block';
+    box.innerHTML = '<div class="empty">加载 ' + esc(code) + ' …</div>';
+    try {
+      const d = await req('/fund/' + code);
+      const info = d.info || {};
+      const ind = d.indicators || {};
+      const ret = ind.returns || {};
+      const risk = ind.risk || {};
+      const parts = (d.score && d.score.parts) || {};
+      const label = { momentum: '动量', trend: '趋势', riskAdjusted: '风险调整', drawdown: '回撤', quality: '质量', macro: '宏观' };
+      box.innerHTML =
+        '<div class="advice-head"><span class="name">' + esc(d.name || info.name || code) + '</span>' +
+        '<span class="code">' + esc(code) + '</span>' +
+        '<button id="fund-close" style="margin-left:auto">关闭</button></div>' +
+        '<div class="kv" style="margin-top:8px">' +
+          '<span>类别 <b>' + esc(CAT_LABEL[d.category] || d.category || '—') + '</b></span>' +
+          '<span>最新净值 <b>' + num2(ind.lastNav, 4) + '</b></span>' +
+          '<span>净值日 <b>' + esc(d.navDate || ind.asOf || '—') + '</b></span>' +
+          '<span>规模 <b>' + num2(d.scaleYi, 1) + ' 亿</b></span>' +
+          '<span>经理 <b>' + esc(d.manager || '—') + '</b></span>' +
+        '</div>' +
+        '<div class="kv" style="margin-top:8px;font-size:13px">' +
+          '<span>20日 <b class="' + (num(ret.r20) > 0 ? 'pos' : 'neg') + '">' + pct(ret.r20) + '</b></span>' +
+          '<span>60日 <b class="' + (num(ret.r60) > 0 ? 'pos' : 'neg') + '">' + pct(ret.r60) + '</b></span>' +
+          '<span>120日 <b>' + pct(ret.r120) + '</b></span>' +
+          '<span>60日最大回撤 <b>' + pct((ind.drawdown || {}).max60) + '</b></span>' +
+          '<span>年化波动 <b>' + pct(risk.vol) + '</b></span>' +
+          '<span>夏普 <b>' + num2(risk.sharpe, 2) + '</b></span>' +
+        '</div>' +
+        '<div class="kv" style="margin-top:10px;font-size:13px">' + Object.keys(parts).map((k) => '<span>' + (label[k] || k) + ' <b>' + num2(parts[k], 0) + '</b></span>').join('') +
+          '<span>总分 <b>' + num2(d.score && d.score.total, 1) + '</b></span></div>';
+      $('#fund-close').addEventListener('click', () => { box.style.display = 'none'; });
+    } catch (err) {
+      box.innerHTML = '<div class="empty">读取失败：' + esc(err.message) + '</div>';
+    }
+  }
+
+  // ---------- paper ----------
+  async function loadPaper() {
+    try {
+      if (!state.paperAccounts) {
+        const acc = await req('/paper/accounts');
+        state.paperAccounts = acc.accounts || [];
+        const sel = $('#paper-account');
+        sel.innerHTML = state.paperAccounts.map((a) => '<option value="' + esc(a.id) + '">' + esc(a.name) + '（' + esc(a.kind === 'mirror' ? '镜像' : '模拟') + '）</option>').join('');
+        const mirror = state.paperAccounts.find((a) => a.kind === 'mirror' || a.id === 'mirror');
+        state.accountId = mirror ? mirror.id : (state.paperAccounts[0] && state.paperAccounts[0].id);
+        if (state.accountId) sel.value = state.accountId;
+        sel.addEventListener('change', () => { state.accountId = sel.value; loadPaper(); });
+      }
+      const accountId = encodeURIComponent(state.accountId || '');
+      const [pf, tx] = await Promise.all([
+        req('/paper/portfolio?accountId=' + accountId),
+        req('/paper/transactions?accountId=' + accountId + '&limit=100'),
+      ]);
+      state.paper = { pf, tx };
+      renderPaper(pf, tx);
+    } catch (err) {
+      $('#paper-kpis').innerHTML = '<div class="empty">读取失败：' + esc(err.message) + '</div>';
+      toast('模拟盘读取失败：' + err.message, true);
+    }
+  }
+
+  function renderPaper(pf, tx) {
+    const account = pf.account || {};
+    $('#paper-meta').textContent = account.name || account.id || '';
+    $('#paper-kpis').innerHTML = [
+      ['总资产', money(pf.total)],
+      ['可用现金', money(pf.availableCash != null ? pf.availableCash : pf.cash)],
+      ['持仓市值', money(pf.marketValue)],
+      ['在途', (pf.pending || []).length + ' 笔'],
+    ].map(([l, v]) => '<div class="kpi"><div class="label">' + l + '</div><div class="value">' + esc(v) + '</div></div>').join('');
+
+    const positions = pf.positions || [];
+    const pbody = $('#paper-positions');
+    if (!positions.length) {
+      pbody.innerHTML = '<tr><td colspan="7" class="empty">' + (account.kind === 'mirror' ? '实盘镜像还没有持仓。先在下方「记一笔 → 入金」记下真实转入的现金，再按真实成交记录买入。' : '还没有持仓') + '</td></tr>';
+    } else {
+      pbody.innerHTML = positions.map((p) => {
+        const pnl = p.pnl != null ? p.pnl : (p.floatPnl != null ? p.floatPnl : null);
+        return '<tr>' +
+          '<td class="code">' + esc(p.code) + '</td>' +
+          '<td>' + esc(p.name || '') + '</td>' +
+          '<td class="num">' + num2(p.shares, 2) + '</td>' +
+          '<td class="num">' + num2(p.cost != null ? p.cost : p.costNav, 4) + '</td>' +
+          '<td class="num">' + money(p.marketValue) + '</td>' +
+          '<td class="num ' + (num(pnl) > 0 ? 'pos' : num(pnl) < 0 ? 'neg' : '') + '">' + (pnl == null ? '—' : money(pnl)) + '</td>' +
+          '<td>' + (p.status ? '<span class="badge b-neutral">' + esc(p.status) + '</span>' : '') + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    const rows = (tx && tx.rows) || [];
+    const tbody = $('#paper-txs');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="10" class="empty">还没有流水</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map((t) => '<tr>' +
+      '<td class="code">' + esc(t.tradeDate || '') + ' ' + esc(t.tradeTime || '') + '</td>' +
+      '<td><span class="badge ' + (TX_TONE[t.type] || 'b-neutral') + '">' + esc(TX_LABEL[t.type] || t.type) + '</span></td>' +
+      '<td class="code">' + esc(t.code || '') + '</td>' +
+      '<td>' + esc(t.name || '') + '</td>' +
+      '<td class="num">' + (t.amount ? money(t.amount) : '—') + '</td>' +
+      '<td class="num">' + (t.shares == null ? '—' : num2(t.shares, 2)) + '</td>' +
+      '<td class="num">' + (t.nav == null ? '—' : num2(t.nav, 4)) + '</td>' +
+      '<td><span class="badge ' + (t.status === 'pending' ? 'b-warn' : 'b-neutral') + '">' + esc(t.status || '') + '</span></td>' +
+      '<td class="code">' + esc(t.note || '') + '</td>' +
+      '<td><button data-del="' + esc(t.id) + '" title="删除">×</button></td>' +
+    '</tr>').join('');
+    $$('#paper-txs button[data-del]').forEach((b) => b.addEventListener('click', async () => {
+      if (!confirm('删除这笔流水？')) return;
+      try { await req('/paper/transactions/' + encodeURIComponent(b.dataset.del), { method: 'DELETE' }); toast('已删除'); loadPaper(); }
+      catch (err) { toast('删除失败：' + err.message, true); }
+    }));
+  }
+
+  async function submitTx(ev) {
+    ev.preventDefault();
+    const form = ev.target;
+    const data = Object.fromEntries(new FormData(form).entries());
+    const payload = { accountId: state.accountId, type: data.type };
+    if (data.code) payload.code = String(data.code).trim();
+    if (data.name) payload.name = String(data.name).trim();
+    if (data.amount) payload.amount = Number(data.amount);
+    if (data.shares) payload.shares = Number(data.shares);
+    if (data.nav) payload.nav = Number(data.nav);
+    if (data.tradeDate) payload.tradeDate = data.tradeDate;
+    if (data.note) payload.note = data.note;
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = '提交中…';
+    try {
+      await req('/paper/transactions', { method: 'POST', body: JSON.stringify(payload) });
+      toast('已记录');
+      form.reset();
+      await loadPaper();
+    } catch (err) {
+      toast('提交失败：' + err.message, true);
+    } finally {
+      btn.disabled = false; btn.textContent = '提交';
+    }
+  }
+
+  // ---------- reports ----------
+  async function loadReports() {
+    const type = $('#report-type').value;
+    const box = $('#report-list');
+    box.innerHTML = '<div class="empty">加载中…</div>';
+    try {
+      const data = await req('/reports?type=' + type);
+      state.reports = data.rows || [];
+      $('#report-meta').textContent = state.reports.length + ' 份';
+      if (!state.reports.length) { box.innerHTML = '<div class="empty">还没有报告</div>'; return; }
+      box.innerHTML = state.reports.map((r, i) =>
+        '<button data-i="' + i + '" style="display:block;width:100%;text-align:left;margin-bottom:6px;' + (i === 0 ? 'border-color:#3d4b63' : '') + '">' +
+        esc(r.date) + ' <span class="code">' + esc(r.type) + '</span></button>'
+      ).join('');
+      $$('#report-list button').forEach((b) => b.addEventListener('click', () => openReport(state.reports[Number(b.dataset.i)])));
+      openReport(state.reports[0]);
+    } catch (err) {
+      box.innerHTML = '<div class="empty">读取失败：' + esc(err.message) + '</div>';
+    }
+  }
+
+  async function openReport(r) {
+    if (!r) return;
+    const body = $('#report-body');
+    body.textContent = '加载中…';
+    try {
+      const d = await req('/reports/' + r.type + '/' + r.date);
+      const md = d.markdown || '';
+      body.innerHTML = renderMd(md);
+    } catch (err) {
+      body.textContent = '读取失败：' + err.message;
+    }
+  }
+
+  function renderMd(md) {
+    const lines = String(md || '').replace(/\r/g, '').split('\n');
+    const out = [];
+    const inline = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    let inList = false;
+    const closeList = () => { if (inList) { out.push('</ul>'); inList = false; } };
+    const isTableRow = (t) => /^\s*\|/.test(t);
+    const isSep = (t) => /^[\s|:-]+$/.test(t);
+    const cells = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i].replace(/\s+$/, '');
+      if (!line.trim()) { continue; }
+
+      if (isTableRow(line)) {
+        closeList();
+        const rows = [];
+        let j = i;
+        while (j < lines.length && isTableRow(lines[j])) { rows.push(lines[j]); j += 1; }
+        i = j - 1;
+        const body = rows.filter((r) => !isSep(r));
+        if (body.length) {
+          const head = cells(body[0]);
+          out.push('<table><thead><tr>' + head.map((c) => '<th>' + inline(c) + '</th>').join('') + '</tr></thead><tbody>');
+          for (const r of body.slice(1)) {
+            out.push('<tr>' + cells(r).map((c) => '<td>' + inline(c) + '</td>').join('') + '</tr>');
+          }
+          out.push('</tbody></table>');
+        }
+        continue;
+      }
+
+      const li = /^\s*[-*]\s+(.*)$/.exec(line);
+      if (li) {
+        if (!inList) { out.push('<ul class="bullets">'); inList = true; }
+        out.push('<li>' + inline(li[1]) + '</li>');
+        continue;
+      }
+      closeList();
+
+      const h = /^(#{1,4})\s+(.*)$/.exec(line);
+      if (h) { out.push('<h' + h[1].length + '>' + inline(h[2]) + '</h' + h[1].length + '>'); continue; }
+
+      if (/^>\s?/.test(line)) { out.push('<blockquote>' + inline(line.replace(/^>\s?/, '')) + '</blockquote>'); continue; }
+      if (/^---+$/.test(line)) { out.push('<hr />'); continue; }
+
+      out.push('<p>' + inline(line) + '</p>');
+    }
+    closeList();
+    return out.join('\n');
+  }
+
+  // ---------- global actions ----------
+  async function refreshAll() {
+    const btn = $('#btn-refresh');
+    btn.disabled = true;
+    const old = btn.innerHTML;
+    btn.innerHTML = '<span class="loading"></span> 刷新中';
+    try {
+      const r = await req('/refresh', { method: 'POST', body: JSON.stringify({ scope: 'all' }) });
+      toast('刷新完成' + (r && r.ms ? '（' + Math.round(r.ms / 1000) + 's）' : ''));
+      state.pool = null;
+      await loadStatus();
+      await loadToday();
+      if (state.tab === 'pool') await loadPool();
+    } catch (err) {
+      toast('刷新失败：' + err.message, true);
+    } finally {
+      btn.disabled = false; btn.innerHTML = old;
+    }
+  }
+
+  function init() {
+    $$('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    $('#watch-add').addEventListener('click', async () => {
+      const ok = await watchAdd({ code: $('#watch-code').value, name: $('#watch-name').value.trim() || undefined });
+      if (ok) { $('#watch-code').value = ''; $('#watch-name').value = ''; }
+    });
+    $('#watch-code').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') $('#watch-add').click(); });
+    $('#watch-refresh').addEventListener('click', () => { toast('正在刷新自选净值…'); loadWatch(true); });
+    $('#rec-list').addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-act]');
+      if (!btn) return;
+      const code = btn.dataset.code;
+      const name = btn.dataset.name || '';
+      if (btn.dataset.act === 'watch') { watchAdd({ code, name }); return; }
+      if (btn.dataset.act === 'buy') {
+        const input = btn.parentElement.querySelector('input[type="number"]');
+        paperBuy(code, name, Number(input && input.value));
+      }
+    });
+    $('#btn-reload').addEventListener('click', () => { state.pool = null; loadStatus(); loadToday(); if (state.tab === 'pool') loadPool(); if (state.tab === 'mirror') { state.paperAccounts = null; loadPaper(); } });
+    $('#btn-refresh').addEventListener('click', refreshAll);
+    $('#pool-q').addEventListener('input', debounce(loadPool, 300));
+    $('#pool-cat').addEventListener('change', loadPool);
+    $('#report-type').addEventListener('change', loadReports);
+    $('#btn-report-reload').addEventListener('click', loadReports);
+    $('#btn-paper-reload').addEventListener('click', loadPaper);
+    $('#tx-form').addEventListener('submit', submitTx);
+    const today = new Date();
+    const iso = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    $('#tx-form [name="tradeDate"]').value = iso;
+    loadStatus();
+    loadToday();
+    loadWatch().catch(() => {});
+    const initial = hashTab();
+    if (initial) setTab(initial);
+    window.addEventListener('hashchange', () => {
+      const t = hashTab();
+      if (t && t !== state.tab) setTab(t);
+    });
+    setInterval(() => { if (!document.hidden) loadStatus(); }, 120000);
+  }
+
+  function debounce(fn, ms) {
+    let t = null;
+    return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState !== 'loading') init();
+})();
+</script>
+</body>
+</html>
